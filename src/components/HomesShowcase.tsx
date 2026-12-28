@@ -6,52 +6,27 @@ import { Lightbox } from "@/components/Lightbox";
 
 const filters: Array<"All" | HomeStatus> = ["All", "Active", "Coming Soon", "Under Contract"];
 
-type HomeMediaView = "photos" | "video";
-
 function inquire(propertyId: string) {
   window.dispatchEvent(new CustomEvent("vla-inquire", { detail: propertyId }));
   document.getElementById("interest")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function HomeMediaTabs({
-  view,
-  onChange,
-  label,
-}: {
-  view: HomeMediaView;
-  onChange: (view: HomeMediaView) => void;
-  label: string;
-}) {
-  return (
-    <div className="sheet-tabs home-media-tabs" role="tablist" aria-label={label}>
-      {(
-        [
-          ["photos", "Photos Gallery"],
-          ["video", "Before & After Video"],
-        ] as const
-      ).map(([id, tabLabel]) => (
-        <button
-          key={id}
-          type="button"
-          role="tab"
-          aria-selected={view === id}
-          className={(view === id ? "filter active" : "filter") + (id === "video" ? " video-tab" : "")}
-          onClick={() => onChange(id)}
-        >
-          {id === "video" ? "▶ " : ""}{tabLabel}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function HomeVideo({ home }: { home: SellingHome }) {
+function HomeVideo({ home, compact = false }: { home: SellingHome; compact?: boolean }) {
   if (!home.video) return null;
   return (
-    <div className="video-frame home-video">
-      <video controls playsInline poster={home.video.poster} preload="metadata">
-        <source src={home.video.src} type="video/mp4" />
-      </video>
+    <div className={compact ? "video-block home-card-video" : "video-block home-video"}>
+      <p className="video-label">▶ {home.video.label ?? "Video"}</p>
+      <div className="video-frame">
+        <video
+          controls
+          playsInline
+          poster={home.video.poster}
+          preload="metadata"
+          aria-label={home.address + " " + (home.video.label ?? "video")}
+        >
+          <source src={home.video.src} type="video/mp4" />
+        </video>
+      </div>
       <p className="photo-caption">{home.video.caption}</p>
     </div>
   );
@@ -62,8 +37,6 @@ export function HomesShowcase() {
   const [active, setActive] = useState<SellingHome | null>(null);
   const [photoIndex, setPhotoIndex] = useState(0);
   const [lightbox, setLightbox] = useState(false);
-  const [cardViews, setCardViews] = useState<Record<string, HomeMediaView>>({});
-  const [modalView, setModalView] = useState<HomeMediaView>("photos");
 
   const homes = useMemo(
     () => (filter === "All" ? sellingHomes : sellingHomes.filter((home) => home.status === filter)),
@@ -72,11 +45,10 @@ export function HomesShowcase() {
 
   const photo = active?.photos[photoIndex];
 
-  function openHome(home: SellingHome, view: HomeMediaView = "photos") {
+  function openHome(home: SellingHome) {
     setActive(home);
     setPhotoIndex(0);
     setLightbox(false);
-    setModalView(home.video ? view : "photos");
   }
 
   useEffect(() => {
@@ -130,33 +102,20 @@ export function HomesShowcase() {
         ) : (
           <div className="home-grid">
             {homes.map((home) => {
-              const cardView = home.video ? (cardViews[home.id] ?? "photos") : "photos";
               return (
                 <article key={home.id} className="home-card">
-                  {cardView === "video" && home.video ? (
-                    <div className="home-card-video">
-                      <HomeVideo home={home} />
-                    </div>
-                  ) : (
-                    <button
-                      className="home-card-media"
-                      type="button"
-                      onClick={() => openHome(home, "photos")}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={home.cover} alt={`${home.address} exterior`} />
-                      <span className={`status status-${home.status.replaceAll(" ", "-").toLowerCase()}`}>
-                        {home.status}
-                      </span>
-                    </button>
-                  )}
-                  {home.video ? (
-                    <HomeMediaTabs
-                      view={cardView}
-                      label={`${home.address} media`}
-                      onChange={(view) => setCardViews((current) => ({ ...current, [home.id]: view }))}
-                    />
-                  ) : null}
+                  <button
+                    className="home-card-media"
+                    type="button"
+                    onClick={() => openHome(home)}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={home.cover} alt={home.address + " exterior"} />
+                    <span className={"status status-" + home.status.replaceAll(" ", "-").toLowerCase()}>
+                      {home.status}
+                    </span>
+                  </button>
+                  {home.video ? <HomeVideo home={home} compact /> : null}
                   <div className="home-card-body">
                     <p className="home-kicker">
                       {home.kind} · {home.style}
@@ -167,7 +126,7 @@ export function HomesShowcase() {
                     <p className="home-specs">
                       {home.beds} Bed · {home.baths} Bath · {formatSqft(home.sqft)}
                     </p>
-                    <button className="text-link" type="button" onClick={() => openHome(home, cardView)}>
+                    <button className="text-link" type="button" onClick={() => openHome(home)}>
                       View this home
                     </button>
                   </div>
@@ -197,43 +156,34 @@ export function HomesShowcase() {
               Close
             </button>
             <div className="modal-gallery">
-              {active.video ? (
-                <HomeMediaTabs
-                  view={modalView}
-                  label={`${active.address} media`}
-                  onChange={setModalView}
-                />
-              ) : null}
-              {modalView === "video" && active.video ? (
-                <HomeVideo home={active} />
-              ) : (
-                <>
+              <button
+                className="modal-hero"
+                type="button"
+                onClick={() => setLightbox(true)}
+                aria-label="Open photo lightbox"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo?.src} alt={photo?.alt ?? active.address} />
+              </button>
+              <div className="thumb-row">
+                {active.photos.map((item, index) => (
                   <button
-                    className="modal-hero"
+                    key={item.src}
                     type="button"
-                    onClick={() => setLightbox(true)}
-                    aria-label="Open photo lightbox"
+                    className={index === photoIndex ? "thumb active" : "thumb"}
+                    onClick={() => setPhotoIndex(index)}
+                    aria-label={item.caption}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photo?.src} alt={photo?.alt ?? active.address} />
+                    <img src={item.src} alt="" />
                   </button>
-                  <div className="thumb-row">
-                    {active.photos.map((item, index) => (
-                      <button
-                        key={item.src}
-                        type="button"
-                        className={index === photoIndex ? "thumb active" : "thumb"}
-                        onClick={() => setPhotoIndex(index)}
-                        aria-label={item.caption}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={item.src} alt="" />
-                      </button>
-                    ))}
-                  </div>
-                  <p className="photo-caption">{photo?.caption}</p>
-                </>
-              )}
+                ))}
+              </div>
+              <p className="photo-caption">
+                {photo?.tag ? <span className="photo-tag">{photo.tag} · </span> : null}
+                {photo?.caption}
+              </p>
+              {active.video ? <HomeVideo home={active} /> : null}
             </div>
             <div className="modal-copy">
               <p className="eyebrow">

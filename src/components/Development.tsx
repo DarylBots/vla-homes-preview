@@ -4,9 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { upcomingBuilds, type HomePhoto, type UpcomingBuild } from "@/data/homes";
 import { Lightbox } from "@/components/Lightbox";
 
-type AlmontView = "renders" | "video" | "plans";
-type WomackView = "gallery" | "video";
-type DetailId = "almont" | "womack";
+type AlmontView = "renders" | "plans";
+type DetailId = "almont";
 
 function requestAccess(propertyId: string) {
   window.dispatchEvent(new CustomEvent("vla-inquire", { detail: propertyId }));
@@ -42,7 +41,6 @@ function AlmontMedia({
         {(
           [
             ["renders", "Renderings Gallery"],
-            ["video", "Walkthrough Video"],
             ["plans", "Site Plans & Drawings"],
           ] as const
         ).map(([id, label]) => (
@@ -51,10 +49,10 @@ function AlmontMedia({
             type="button"
             role="tab"
             aria-selected={view === id}
-            className={(view === id ? "filter active" : "filter") + (id === "video" ? " video-tab" : "")}
+            className={view === id ? "filter active" : "filter"}
             onClick={() => setView(id)}
           >
-            {id === "video" ? "▶ " : ""}{label}
+            {label}
           </button>
         ))}
       </div>
@@ -89,14 +87,6 @@ function AlmontMedia({
         </>
       ) : null}
 
-      {view === "video" && build.video ? (
-        <div className="video-frame">
-          <video controls playsInline poster={build.video.poster} preload="metadata">
-            <source src={build.video.src} type="video/mp4" />
-          </video>
-          <p className="photo-caption">{build.video.caption}</p>
-        </div>
-      ) : null}
 
       {view === "plans" && currentPlan ? (
         <>
@@ -130,6 +120,24 @@ function AlmontMedia({
         </>
       ) : null}
 
+      {build.video ? (
+        <div className="video-block almont-video">
+          <p className="video-label">▶ {build.video.label ?? "Walkthrough Video"}</p>
+          <div className="video-frame">
+            <video
+              controls
+              playsInline
+              poster={build.video.poster}
+              preload="metadata"
+              aria-label={build.address + " walkthrough video"}
+            >
+              <source src={build.video.src} type="video/mp4" />
+            </video>
+          </div>
+          <p className="photo-caption">{build.video.caption}</p>
+        </div>
+      ) : null}
+
       {lightbox && lightboxItem ? (
         <Lightbox
           src={lightboxItem.src}
@@ -150,95 +158,6 @@ function AlmontMedia({
               setRenderIndex((index) => (index + 1) % renders.length);
             }
           }}
-        />
-      ) : null}
-    </div>
-  );
-}
-
-function WomackMedia({
-  build,
-  compact = false,
-}: {
-  build: UpcomingBuild;
-  compact?: boolean;
-}) {
-  const photos = build.renders ?? [];
-  const [view, setView] = useState<WomackView>("gallery");
-  const [photoIndex, setPhotoIndex] = useState(0);
-  const [lightbox, setLightbox] = useState(false);
-  const current = photos[photoIndex] ?? photos[0];
-
-  return (
-    <div className={compact ? "womack-media compact" : "womack-media"}>
-      <div className="sheet-tabs" role="tablist" aria-label="Womack media">
-        {(
-          [
-            ["gallery", "Staged Gallery"],
-            ["video", "Beginning-to-End Video"],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={view === id}
-            className={(view === id ? "filter active" : "filter") + (id === "video" ? " video-tab" : "")}
-            onClick={() => setView(id)}
-          >
-            {id === "video" ? "▶ " : ""}{label}
-          </button>
-        ))}
-      </div>
-
-      {view === "gallery" && current ? (
-        <>
-          <button
-            className="sheet-frame render-frame womack-lead"
-            type="button"
-            onClick={() => setLightbox(true)}
-            aria-label="Open staged gallery lightbox"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={current.src} alt={current.alt} />
-            <span className="status status-coming-soon">{build.status}</span>
-            <span className="concept-tag">{current.tag ?? build.conceptTag ?? "Staged Concept · Coming Soon"}</span>
-          </button>
-          <div className="thumb-row">
-            {photos.map((item, index) => (
-              <button
-                key={item.src}
-                type="button"
-                className={index === photoIndex ? "thumb active" : "thumb"}
-                onClick={() => setPhotoIndex(index)}
-                aria-label={item.caption}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.src} alt="" />
-              </button>
-            ))}
-          </div>
-          <p className="photo-caption">{current.caption}</p>
-        </>
-      ) : null}
-
-      {view === "video" && build.video ? (
-        <div className="video-frame">
-          <video controls playsInline poster={build.video.poster} preload="metadata">
-            <source src={build.video.src} type="video/mp4" />
-          </video>
-          <p className="photo-caption">{build.video.caption}</p>
-        </div>
-      ) : null}
-
-      {lightbox && current ? (
-        <Lightbox
-          src={current.src}
-          alt={current.alt}
-          caption={current.caption}
-          onClose={() => setLightbox(false)}
-          onPrev={() => setPhotoIndex((index) => (index + photos.length - 1) % photos.length)}
-          onNext={() => setPhotoIndex((index) => (index + 1) % photos.length)}
         />
       ) : null}
     </div>
@@ -270,35 +189,8 @@ function AlmontSpecs({ build }: { build: UpcomingBuild }) {
   );
 }
 
-function WomackSpecs({ build }: { build: UpcomingBuild }) {
-  return (
-    <>
-      {build.anticipatedPrice ? <p className="home-price">Planned {build.anticipatedPrice}</p> : null}
-      <p>{build.summary}</p>
-      <dl className="spec-list">
-        {build.specs.map((spec) => (
-          <div key={spec.label}>
-            <dt>{spec.label}</dt>
-            <dd>{spec.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <ul>
-        {build.highlights.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-      <p className="note">
-        Staged concept images show the planned renovation and addition. The original exterior photo
-        is the house before work began. Final finishes are confirmed as construction is completed.
-      </p>
-    </>
-  );
-}
-
 export function Development() {
   const almont = upcomingBuilds[0];
-  const womack = upcomingBuilds[1];
   const [detail, setDetail] = useState<DetailId | null>(null);
 
   useEffect(() => {
@@ -327,9 +219,8 @@ export function Development() {
             </h2>
           </div>
           <p className="section-copy">
-            Almont is shown with the updated pre-construction renders, walkthrough, and site plans.
-            Womack is Coming Soon, with a staged concept gallery and a beginning-to-end renovation
-            video.
+            Almont is shown with the updated pre-construction renders, walkthrough video, and site
+            plans.
           </p>
         </div>
 
@@ -354,25 +245,6 @@ export function Development() {
           </div>
         </article>
 
-        <article className="development-card womack-card">
-          <div className="blueprint-stage">
-            <WomackMedia build={womack} compact />
-          </div>
-          <div className="development-copy">
-            <p className="eyebrow">{womack.status}</p>
-            <h3>{womack.address}</h3>
-            <p className="home-city">{womack.cityLine}</p>
-            <WomackSpecs build={womack} />
-            <div className="development-actions">
-              <button className="button" type="button" onClick={() => setDetail("womack")}>
-                View Womack details
-              </button>
-              <button className="button button-outline" type="button" onClick={() => requestAccess(womack.id)}>
-                Request Early Access
-              </button>
-            </div>
-          </div>
-        </article>
       </div>
 
       {detail === "almont" ? (
@@ -412,42 +284,6 @@ export function Development() {
         </div>
       ) : null}
 
-      {detail === "womack" ? (
-        <div className="modal-backdrop" onClick={() => setDetail(null)}>
-          <div
-            className="modal almont-modal womack-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="womack-modal-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="almont-modal-bar">
-              <button className="modal-close" type="button" onClick={() => setDetail(null)}>
-                Close
-              </button>
-            </div>
-            <div className="modal-gallery">
-              <WomackMedia build={womack} />
-            </div>
-            <div className="modal-copy">
-              <p className="eyebrow">{womack.status}</p>
-              <h3 id="womack-modal-title">{womack.address}</h3>
-              <p className="home-city">{womack.cityLine}</p>
-              <WomackSpecs build={womack} />
-              <button
-                className="button"
-                type="button"
-                onClick={() => {
-                  requestAccess(womack.id);
-                  setDetail(null);
-                }}
-              >
-                Request Early Access
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
     </section>
   );
 }

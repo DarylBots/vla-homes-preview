@@ -31,7 +31,7 @@ export type SellingHome = {
   highlights: string[];
   photos: HomePhoto[];
   cover: string;
-  video?: { src: string; poster: string; caption: string };
+  video?: { src: string; poster: string; caption: string; label?: string };
 };
 
 export type UpcomingBuild = {
@@ -46,7 +46,7 @@ export type UpcomingBuild = {
   cover?: string;
   conceptTag?: string;
   renders?: HomePhoto[];
-  video?: { src: string; poster: string; caption: string };
+  video?: { src: string; poster: string; caption: string; label?: string };
   sitePlans?: HomePhoto[];
   drawings?: HomePhoto[];
   anticipatedPrice?: string;
@@ -203,6 +203,7 @@ export const sellingHomes: SellingHome[] = [
       src: "/videos/1026-ferguson-before-and-after.mp4",
       poster: "/homes/ferguson/mls-01-front-exterior.jpg",
       caption: "1026 Ferguson Court · Before and after remodel transformation",
+      label: "Before & After Video",
     },
     summary:
       "A renovated ranch on a 0.26-acre lot, shown with a staged interior, updated kitchen, and a new rear deck.",
@@ -255,6 +256,94 @@ export const sellingHomes: SellingHome[] = [
         src: "/homes/ferguson/mls-19-floor-plan.jpg",
         alt: "Floor plan of 1026 Ferguson Court",
         caption: "Floor plan",
+      },
+    ],
+  },
+  {
+    id: "womack",
+    address: "1324 Womack Avenue",
+    cityLine: "East Point, GA 30344",
+    neighborhood: "East Point",
+    status: "Coming Soon",
+    statusNote: "Staged Concept",
+    priceLabel: "$435,000",
+    price: 435000,
+    kind: "Renovation + Addition",
+    style: "Single-Family",
+    beds: 3,
+    baths: 2,
+    sqft: 1840,
+    cover: "/homes/womack/01-front-exterior.jpg",
+    video: {
+      src: "/videos/1324-womack-beginning-to-end.mp4",
+      poster: "/homes/womack/01-front-exterior.jpg",
+      caption: "1324 Womack Avenue · Beginning-to-end renovation showcase (1:02)",
+      label: "Beginning-to-End Video",
+    },
+    summary:
+      "A 1,840 sq ft renovation and addition in East Point (960 sq ft existing + 880 sq ft new addition) with 3 bedrooms, 2 baths, a primary suite, an updated kitchen, and a new rear deck. Planned list $435,000.",
+    neighborhoodCopy:
+      "Womack Avenue is in East Point 30344, just south of Atlanta. Staged concept images show the planned renovation and addition, and the original exterior photo shows the house before work began.",
+    highlights: [
+      "Coming Soon · Planned list $435,000",
+      "3 bedrooms and 2 baths across 1,840 sq ft",
+      "960 sq ft existing + 880 sq ft new addition",
+      "New primary suite, open kitchen, and rear deck",
+    ],
+    photos: [
+      {
+        src: "/homes/womack/01-front-exterior.jpg",
+        alt: "Staged concept of the front exterior at 1324 Womack Avenue",
+        caption: "Front exterior with covered porch",
+        tag: "Staged Concept · Coming Soon",
+      },
+      {
+        src: "/homes/womack/02-living-room.jpg",
+        alt: "Staged concept of the living room at 1324 Womack Avenue",
+        caption: "Living room",
+        tag: "Staged Concept · Coming Soon",
+      },
+      {
+        src: "/homes/womack/03-kitchen.jpg",
+        alt: "Staged concept of the kitchen at 1324 Womack Avenue",
+        caption: "Kitchen with island and seating",
+        tag: "Staged Concept · Coming Soon",
+      },
+      {
+        src: "/homes/womack/04-dining.jpg",
+        alt: "Staged concept of the dining room at 1324 Womack Avenue",
+        caption: "Dining room opening to the kitchen",
+        tag: "Staged Concept · Coming Soon",
+      },
+      {
+        src: "/homes/womack/05-primary-bedroom.jpg",
+        alt: "Staged concept of the primary bedroom at 1324 Womack Avenue",
+        caption: "Primary bedroom",
+        tag: "Staged Concept · Coming Soon",
+      },
+      {
+        src: "/homes/womack/06-primary-bath.jpg",
+        alt: "Staged concept of the primary bath at 1324 Womack Avenue",
+        caption: "Primary bath with dual vanity and soaking tub",
+        tag: "Staged Concept · Coming Soon",
+      },
+      {
+        src: "/homes/womack/07-guest-bath.jpg",
+        alt: "Staged concept of the guest bath at 1324 Womack Avenue",
+        caption: "Guest bath",
+        tag: "Staged Concept · Coming Soon",
+      },
+      {
+        src: "/homes/womack/08-rear-deck.jpg",
+        alt: "Staged concept of the rear deck at 1324 Womack Avenue",
+        caption: "Rear deck and addition",
+        tag: "Staged Concept · Coming Soon",
+      },
+      {
+        src: "/homes/womack/00-before-exterior.jpg",
+        alt: "Original exterior of 1324 Womack Avenue before renovation",
+        caption: "Original exterior before renovation",
+        tag: "Original Exterior",
       },
     ],
   },
@@ -347,6 +436,7 @@ export const upcomingBuilds: UpcomingBuild[] = [
       src: "/videos/1409-almont-walkthrough-attached-garage.mp4",
       poster: "/renderings/almont/renders/01-front-exterior.jpg",
       caption: "41-second walkthrough of the attached-garage concept",
+      label: "Walkthrough Video",
     },
     sitePlans: [
       {
@@ -394,93 +484,7 @@ export const upcomingBuilds: UpcomingBuild[] = [
         shortLabel: "Floor plans",
       },
     ],
-  },
-  {
-    id: "womack",
-    address: "1324 Womack Avenue",
-    cityLine: "East Point, GA 30344",
-    status: "Coming Soon",
-    kind: "Renovation + Addition",
-    conceptTag: "Staged Concept · Coming Soon",
-    cover: "/homes/womack/01-front-exterior.jpg",
-    anticipatedPrice: "$419,900",
-    summary:
-      "A 1,840 sq ft renovation and addition in East Point (960 sq ft existing + 880 sq ft new addition) with 3 bedrooms, 2 baths, a primary suite, an updated kitchen, and a new rear deck. Planned list $419,900.",
-    specs: [
-      { label: "Beds / baths", value: "3 Bed / 2 Bath" },
-      { label: "Finished area", value: "1,840 sq ft" },
-      { label: "Existing", value: "960 sq ft" },
-      { label: "Addition", value: "880 sq ft" },
-      { label: "Planned list", value: "$419,900" },
-    ],
-    highlights: [
-      "Coming Soon · Planned list $419,900",
-      "3 bedrooms and 2 baths across 1,840 sq ft",
-      "960 sq ft existing + 880 sq ft new addition",
-      "New primary suite, open kitchen, and rear deck",
-    ],
-    video: {
-      src: "/videos/1324-womack-beginning-to-end.mp4",
-      poster: "/homes/womack/01-front-exterior.jpg",
-      caption: "1324 Womack Avenue · Beginning-to-end renovation showcase (1:02)",
-    },
-    renders: [
-      {
-        src: "/homes/womack/01-front-exterior.jpg",
-        alt: "Staged concept of the front exterior at 1324 Womack Avenue",
-        caption: "Front exterior with covered porch",
-        tag: "Staged Concept · Coming Soon",
-      },
-      {
-        src: "/homes/womack/02-living-room.jpg",
-        alt: "Staged concept of the living room at 1324 Womack Avenue",
-        caption: "Living room",
-        tag: "Staged Concept · Coming Soon",
-      },
-      {
-        src: "/homes/womack/03-kitchen.jpg",
-        alt: "Staged concept of the kitchen at 1324 Womack Avenue",
-        caption: "Kitchen with island and seating",
-        tag: "Staged Concept · Coming Soon",
-      },
-      {
-        src: "/homes/womack/04-dining.jpg",
-        alt: "Staged concept of the dining room at 1324 Womack Avenue",
-        caption: "Dining room opening to the kitchen",
-        tag: "Staged Concept · Coming Soon",
-      },
-      {
-        src: "/homes/womack/05-primary-bedroom.jpg",
-        alt: "Staged concept of the primary bedroom at 1324 Womack Avenue",
-        caption: "Primary bedroom",
-        tag: "Staged Concept · Coming Soon",
-      },
-      {
-        src: "/homes/womack/06-primary-bath.jpg",
-        alt: "Staged concept of the primary bath at 1324 Womack Avenue",
-        caption: "Primary bath with dual vanity and soaking tub",
-        tag: "Staged Concept · Coming Soon",
-      },
-      {
-        src: "/homes/womack/07-guest-bath.jpg",
-        alt: "Staged concept of the guest bath at 1324 Womack Avenue",
-        caption: "Guest bath",
-        tag: "Staged Concept · Coming Soon",
-      },
-      {
-        src: "/homes/womack/08-rear-deck.jpg",
-        alt: "Staged concept of the rear deck at 1324 Womack Avenue",
-        caption: "Rear deck and addition",
-        tag: "Staged Concept · Coming Soon",
-      },
-      {
-        src: "/homes/womack/00-before-exterior.jpg",
-        alt: "Original exterior of 1324 Womack Avenue before renovation",
-        caption: "Original exterior before renovation",
-        tag: "Original Exterior",
-      },
-    ],
-  },
+  }
 ];
 
 export const interestProperties = [

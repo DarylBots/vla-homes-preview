@@ -1009,3 +1009,38 @@ h2 em {
     padding: 12px 14px;
   }
 }
+
+/* Inline video blocks: always visible under each property's photos */
+.video-block {
+  padding: 14px 14px 6px;
+}
+
+.video-block .video-label {
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: var(--navy);
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+}
+
+.video-block .video-frame video {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #111;
+  display: block;
+  object-fit: contain;
+}
+
+.video-block .photo-caption {
+  padding: 8px 0 0;
+}
+
+.modal-gallery .video-block {
+  padding: 16px 0 8px;
+}
+
+.photo-tag {
+  font-weight: 700;
+  color: var(--navy);
+}
